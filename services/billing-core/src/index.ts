@@ -1,8 +1,10 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import dotenv from 'dotenv';
 
 import rateLimit from 'express-rate-limit';
 import { authenticate } from './middleware/auth';
@@ -21,8 +23,6 @@ import couponsRouter from './routes/coupons';
 import financeRouter from './routes/finance';
 import aiRouter from './routes/ai';
 import { db, testConnection } from './db/client';
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
