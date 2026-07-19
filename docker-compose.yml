@@ -1,0 +1,166 @@
+version: '3.9'
+
+services:
+  # ─── PostgreSQL (Relational core) ────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: billstream_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: billstream
+      POSTGRES_PASSWORD: billstream_secret
+      POSTGRES_DB: billstream_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./services/billing-core/migrations/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U billstream -d billstream_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Redis (Caching & sessions) ──────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: billstream_redis
+    restart: unless-stopped
+    command: redis-server --requirepass billstream_redis_secret
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "billstream_redis_secret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Zookeeper (Required by Kafka) ───────────────────────────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: billstream_zookeeper
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+      - zookeeper_log:/var/lib/zookeeper/log
+
+  # ─── Apache Kafka (Event streaming) ──────────────────────────────────────────
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: billstream_kafka
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ─── ClickHouse (OLAP — usage event aggregation) ─────────────────────────────
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3-alpine
+    container_name: billstream_clickhouse
+    restart: unless-stopped
+    ports:
+      - "8123:8123"  # HTTP interface
+      - "9000:9000"  # Native interface
+    environment:
+      CLICKHOUSE_DB: billstream_events
+      CLICKHOUSE_USER: billstream
+      CLICKHOUSE_PASSWORD: clickhouse_secret
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./services/meter-ingest/clickhouse-init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ─── Billing Core (Node.js / Express API) ────────────────────────────────────
+  billing-core:
+    build:
+      context: ./services/billing-core
+      dockerfile: Dockerfile
+    container_name: billstream_billing_core
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://billstream:billstream_secret@postgres:5432/billstream_db
+      REDIS_URL: redis://:billstream_redis_secret@redis:6379
+      KAFKA_BROKERS: kafka:9092
+      CLICKHOUSE_HOST: http://clickhouse:8123
+      CLICKHOUSE_USER: billstream
+      CLICKHOUSE_PASSWORD: clickhouse_secret
+      JWT_SECRET: super_secret_jwt_key_change_in_prod
+    volumes:
+      - ./services/billing-core:/app
+      - /app/node_modules
+    command: npm run dev
+
+  # ─── Meter Ingest (Go — high throughput) ─────────────────────────────────────
+  meter-ingest:
+    build:
+      context: ./services/meter-ingest
+      dockerfile: Dockerfile
+    container_name: billstream_meter_ingest
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      KAFKA_BROKERS: kafka:9092
+      CLICKHOUSE_HOST: clickhouse:9000
+      CLICKHOUSE_USER: billstream
+      CLICKHOUSE_PASSWORD: clickhouse_secret
+
+volumes:
+  postgres_data:
+  redis_data:
+  kafka_data:
+  zookeeper_data:
+  zookeeper_log:
+  clickhouse_data:
+
+networks:
+  default:
+    name: billstream_network

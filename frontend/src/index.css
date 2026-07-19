@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #0E1014;
+    color: #F8FAFC;
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0E1014;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2B3442;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #697586;
+  }
+}
+
+@layer components {
+  /* Vertical flow line motif */
+  .flow-lines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 5%;
+  }
+
+  .flow-line {
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent 0%, rgba(0, 214, 143, 0.06) 30%, rgba(0, 214, 143, 0.1) 50%, rgba(0, 214, 143, 0.06) 70%, transparent 100%);
+  }
+
+  /* Dot grid background */
+  .dot-grid {
+    background-image: radial-gradient(circle, rgba(43, 52, 66, 0.4) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Stat card number */
+  .stat-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #F8FAFC;
+    letter-spacing: -0.02em;
+  }
+
+  /* Badge */
+  .badge-paid { @apply bg-revenue-green/10 text-revenue-green border border-revenue-green/20; }
+  .badge-pending { @apply bg-warning-amber/10 text-warning-amber border border-warning-amber/20; }
+  .badge-failed { @apply bg-error-coral/10 text-error-coral border border-error-coral/20; }
+  .badge-draft { @apply bg-text-muted/10 text-text-muted border border-text-muted/20; }
+
+  /* Input */
+  .bs-input {
+    @apply w-full bg-brand-surface border border-brand-border rounded-input py-2.5 px-4 text-sm text-text-primary placeholder:text-text-muted
+    focus:outline-none focus:border-revenue-green focus:ring-1 focus:ring-revenue-green/20 transition-all;
+  }
+
+  /* Card */
+  .bs-card {
+    @apply bg-brand-surface border border-brand-border rounded-card shadow-brand;
+  }
+
+  /* Sidebar link */
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-card cursor-pointer transition-all duration-150 text-text-secondary text-sm font-medium;
+  }
+  .sidebar-link:hover {
+    @apply text-white bg-brand-surface;
+  }
+  .sidebar-link.active {
+    @apply text-white bg-brand-elevated border border-brand-border;
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+  .animate-slide-up { animation: slideUp 0.2s ease-out; }
+
+  /* Modal overlay */
+  .modal-overlay {
+    @apply fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4;
+  }
+}
