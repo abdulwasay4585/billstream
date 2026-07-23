@@ -4,18 +4,7 @@ import {
   ArrowLeft, Copy, Check, ChevronRight
 } from 'lucide-react';
 import Footer from '../components/Footer';
-
-const Logo = () => (
-  <div className="flex items-center gap-3">
-    <div className="flex items-end gap-[3px]">
-      <div className="w-[5px] h-5 bg-revenue-green rounded-full" />
-      <div className="w-[5px] h-7 bg-revenue-green rounded-full" />
-      <div className="w-[5px] h-4 bg-revenue-green rounded-full" />
-    </div>
-    <span className="font-heading font-bold text-xl tracking-tight text-white">BillStream</span>
-    <span className="text-[10px] font-mono bg-brand-border border border-brand-border px-1.5 py-0.5 rounded text-text-muted">API</span>
-  </div>
-);
+import Logo from '../components/Logo';
 
 type Endpoint = {
   id: string;

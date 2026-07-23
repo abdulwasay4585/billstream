@@ -6,14 +6,11 @@ import {
 } from 'lucide-react';
 import Footer from '../components/Footer';
 
-const Logo = () => (
-  <div className="flex items-center gap-3">
-    <div className="flex items-end gap-[3px]">
-      <div className="w-[5px] h-5 bg-revenue-green rounded-full" />
-      <div className="w-[5px] h-7 bg-revenue-green rounded-full" />
-      <div className="w-[5px] h-4 bg-revenue-green rounded-full" />
-    </div>
-    <span className="font-heading font-bold text-xl tracking-tight text-white">BillStream</span>
+import Logo from '../components/Logo';
+
+const DocsLogo = () => (
+  <div className="flex items-center gap-2">
+    <Logo />
     <span className="text-[10px] font-mono bg-brand-border border border-brand-border px-1.5 py-0.5 rounded text-text-muted">DOCS</span>
   </div>
 );
@@ -337,7 +334,7 @@ export default function Docs() {
     <div className="min-h-screen bg-brand-app text-text-primary flex flex-col">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 h-16 border-b border-brand-border bg-brand-primary/95 backdrop-blur-md z-40 px-6 flex items-center justify-between">
-        <Link to="/"><Logo /></Link>
+        <Link to="/"><DocsLogo /></Link>
         <div className="flex items-center gap-4">
           <Link to="/" className="text-sm text-text-secondary hover:text-white transition-colors flex items-center gap-1.5">
             <ArrowLeft size={14} /> Back<span className="hidden sm:inline"> to Marketing</span>

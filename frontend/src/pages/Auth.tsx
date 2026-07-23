@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff } from 'lucide-react';
 
+import Logo from '../components/Logo';
+
 export default function Auth() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
@@ -42,14 +44,7 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center bg-brand-app px-6">
       <div className="w-full max-w-md">
         <div className="flex justify-center mb-8">
-          <div className="flex items-center gap-3">
-            <div className="flex items-end gap-[3px]">
-              <div className="w-[5px] h-5 bg-revenue-green rounded-full" />
-              <div className="w-[5px] h-7 bg-revenue-green rounded-full" />
-              <div className="w-[5px] h-4 bg-revenue-green rounded-full" />
-            </div>
-            <span className="font-heading font-bold text-xl tracking-tight text-white">BillStream</span>
-          </div>
+          <Logo size="lg" />
         </div>
 
         <div className="bs-card p-8 bg-brand-primary">

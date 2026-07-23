@@ -10,16 +10,7 @@ import {
 
 export const LayoutContext = React.createContext({ onMenuClick: () => {} });
 
-const Logo = () => (
-  <div className="flex items-center gap-3">
-    <div className="flex items-end gap-[3px]">
-      <div className="w-[4px] h-4 bg-revenue-green rounded-full" />
-      <div className="w-[4px] h-6 bg-revenue-green rounded-full" />
-      <div className="w-[4px] h-3 bg-revenue-green rounded-full" />
-    </div>
-    <span className="font-heading font-bold text-base tracking-tight text-white">BillStream</span>
-  </div>
-);
+import Logo from './Logo';
 
 const navSections = [
   {
