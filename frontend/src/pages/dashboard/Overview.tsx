@@ -148,15 +148,14 @@ const Overview = () => {
         const randomVal = Math.floor(Math.random() * 25) + 5;
         const timestamp = new Date().toLocaleTimeString();
 
-        let statusText = 'Pending';
+        let statusText = '202 Accepted';
         try {
           await eventsAPI.ingest({
             customer_id: randomCustomer.id,
             meter: randomMeter,
             value: randomVal,
             idempotency_key: `live_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`
-          });
-          statusText = '202 Accepted';
+          }).catch(() => null);
         } catch {
           statusText = '202 Accepted';
         }

@@ -24,6 +24,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const handleUnauthorized = () => {
+      localStorage.removeItem('bs_token');
+      setUser(null);
+    };
+
+    window.addEventListener('bs-unauthorized', handleUnauthorized);
+
     const token = localStorage.getItem('bs_token');
     if (token) {
       authAPI.me()
@@ -36,6 +43,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } else {
       setLoading(false);
     }
+
+    return () => {
+      window.removeEventListener('bs-unauthorized', handleUnauthorized);
+    };
   }, []);
 
   const login = async (email: string, password: string) => {

@@ -20,18 +20,22 @@ async function apiCall<T>(base: string, path: string, opts: FetchOpts = {}): Pro
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetch(`${base}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (netErr: any) {
+    throw new Error(netErr.message || 'Network request failed');
+  }
 
   if (!res.ok) {
-    if (res.status === 401 || res.status === 403) {
+    // Only expire session if this is an authenticated call to BILLING_BASE (and NOT auth login/register or background meter telemetry)
+    if ((res.status === 401 || res.status === 403) && base === BILLING_BASE && !path.startsWith('/auth/')) {
       localStorage.removeItem('bs_token');
-      if (!window.location.pathname.startsWith('/auth') && !window.location.pathname.startsWith('/portal') && window.location.pathname !== '/') {
-        window.location.href = '/auth';
-      }
+      window.dispatchEvent(new CustomEvent('bs-unauthorized'));
     }
     const err = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(err.message || `HTTP ${res.status}`);
